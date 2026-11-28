@@ -672,6 +672,22 @@ impl Config {
             denied: crate::context::denied_servers(&self.home),
         }
     }
+
+    /// A role proposal (`roles::propose`): the recruiter with no tools and no
+    /// MCP servers, a closed schema, and a small cap. There is no fallback
+    /// toolset: if this cannot return structured output, proposing fails.
+    pub fn propose_run(&self, prompt: String) -> Run<'static> {
+        Run {
+            agent: "recruiter",
+            model: "sonnet",
+            prompt,
+            json_schema: Some(crate::agents::roles::proposal_schema()),
+            max_budget_usd: self.budget.unwrap_or(1.0).min(1.0),
+            tools: Toolset::None,
+            deadline: Duration::from_secs(180),
+            denied: Vec::new(),
+        }
+    }
 }
 
 /// How long a brief started from the window may take: the brief caps its

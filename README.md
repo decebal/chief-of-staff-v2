@@ -176,11 +176,34 @@ cos agents scorecard                                                   # every v
 
 Full flags: [Usage › Spin off agents](docs/usage.md#spin-off-agents).
 
+### The staff: roles from a specialist library
+
+Each role an agent is hired into carries its principles, method, what it never does, the
+exact shape of what it hands back and when it stops for you; every hire reads them in its
+preamble. `cos` ships twelve specialist definitions (staff engineer, principal reviewer,
+application security reviewer, SRE, test, performance, technical writer, release manager,
+accessibility auditor, data analyst, product researcher, debugger), each citing the public
+standard it draws on.
+
+```sh
+cos roles list --library                       # the twelve, with their sources
+cos roles new appsec-reviewer --yes            # add one as it is
+cos roles propose sre --brief "our Rust services" --out sre.json   # a version for this business; writes only sre.json
+cos roles new --file sre.json                  # read it, then add it
+cos roles retire reviewer --yes                # kept for its runs and scores, no longer hired
+```
+
+`propose` runs Claude with no tools and shows it only goal titles, repo names and scopes and
+the staff's titles (`cos --dry-run roles propose …` prints exactly that); the role's contract
+(its checks, scope and harness) always comes from the library entry. A change to a contract
+needs you typing `contract` at a terminal; no flag stands in for it. The desktop Staff tab
+does the same through New role, Edit and Retire.
+
 ## Where it runs
 
 | | |
 |---|---|
-| **Terminal** | `cos brief` · `cos ask "release review or bug fix today?"` · `cos state …` · `cos handoff D-1` · `cos report` · `cos agents spawn` / `watch` / `show` / `judge` / `scorecard` · `cos staff-sync` · `cos review` |
+| **Terminal** | `cos brief` · `cos ask "release review or bug fix today?"` · `cos state …` · `cos handoff D-1` · `cos report` · `cos agents spawn` / `watch` / `show` / `judge` / `scorecard` · `cos roles list` / `propose` / `new` / `edit` / `retire` · `cos staff-sync` · `cos review` |
 | **Browser, live** | `cos dash` → `127.0.0.1:8790`, reloads after every run or state change; `/agents` for running agents; localhost only |
 | **Desktop** | `task desktop`: the report plus an agent launcher (any number, any repo, Claude Code or Codex) with live status, logs, stop and clean, in one Tauri window ([apps/desktop](apps/desktop/README.md)) |
 | **Claude Desktop · Codex** | `task install-mcp` registers `cos mcp` through `cos connect`: `latest_brief` / `plan` / `handoff` / `agents` / `runs` / `run_status` / `businesses` (free), `brief` / `ask` / `spin_off` (paid), `stop_agent`. `brief` and `ask` answer at once with a run id and, for a registered business, a `cos://run/<business>/<run>` link that opens the run in the desktop app; `run_status` returns the result. Each tool takes an optional `business`. `cos connect status` checks both registrations |
@@ -303,6 +326,11 @@ cos --home /tmp/cos-demo dash
 | [Codex skill switch spike](docs/reports/2026-11-28-codex-skill-switch-spike.md) | one Codex invocation can switch a skill off with `-c skills.config`, and reads files outside its workspace |
 | [Hire skill graph: what shipped](docs/reports/2026-11-28-hire-skill-graph-reflect.md) | the Reflect report: gates and what each caught, drift against the design, the follow-up beads |
 | [Archived plan reviews](docs/archive/plans/README.md) | intermediate review rounds of shipped designs; each design's Review history summarises them |
+| [Role library brief](docs/plans/2026-11-28-role-library-brief.md) | curating the hired staff from world-class specialist role definitions |
+| [Role library design](docs/plans/2026-11-28-role-library-design.md) | structured role fields, the shipped library, the one write path to agents.json, specialising, `cos roles` and the Staff tab editor |
+| [Role library plan](docs/plans/2026-11-28-role-library-plan.md) | gates, the testing trophy and 11 stories |
+| [Role library code reviews](docs/plans/2026-11-28-role-library-code-review.md) | three fresh-context prove-it reviews ([second](docs/plans/2026-11-28-role-library-code-review-2.md), [third](docs/plans/2026-11-28-role-library-code-review-3.md)) and how each finding closed |
+| [Role library evidence](docs/reports/2026-11-28-role-library.html) | the dialog and the playbook in light and dark, the live proposal's audit line, live hires' preambles, and what was not checked |
 
 ## License
 

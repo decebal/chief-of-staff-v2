@@ -1544,6 +1544,8 @@ fn every_state_renders_through_state_view_with_an_icon_and_art() {
         "  async function load() {",
         "  async function apply(c, action) {",
         "function frameLoad(",
+        "async function pickEntry(",
+        "async function propose(",
     ] {
         assert!(
             body(&js, loader).contains("stateView("),
