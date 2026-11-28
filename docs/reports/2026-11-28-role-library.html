@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Role library: evidence</title>
+<style>
+  :root { color-scheme: light dark; --fg: #171717; --bg: #ffffff; --muted: #4d4d4d; --rule: #e6e6e6; --code: #f2f2f2; --accent: #0062d1; --ok: #1a7f37; --warn: #aa4d00; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #ededed; --bg: #0a0a0a; --muted: #a1a1a1; --rule: #2e2e2e; --code: #1a1a1a; --accent: #52a8ff; --ok: #3fb950; --warn: #ffb224; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
+  main { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 1rem; top: 1rem; background: var(--bg); padding: .5rem; }
+  h1 { font-size: 1.6rem; line-height: 1.25; } h2 { font-size: 1.2rem; margin-top: 2.5rem; border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+  .claim { font-size: 1.15rem; border-left: 4px solid var(--accent); padding: .5rem 1rem; }
+  figure { margin: 1rem 0; } figure img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 8px; }
+  figcaption { font-size: .875rem; color: var(--muted); margin-top: .4rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; } @media (max-width: 720px) { .pair { grid-template-columns: 1fr; } }
+  .label { font-weight: 600; } code, pre { font-family: ui-monospace, Menlo, monospace; font-size: .875rem; }
+  pre { background: var(--code); padding: .75rem; border-radius: 6px; overflow-x: auto; margin: .25rem 0; white-space: pre-wrap; word-break: break-all; }
+  .cmd { position: relative; } .cmd button { position: absolute; top: .35rem; right: .35rem; font: inherit; font-size: .8rem; padding: .15rem .5rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--fg); cursor: pointer; }
+  .pass { color: var(--ok); font-weight: 600; } .gap { border: 1px dashed var(--warn); padding: 1rem; border-radius: 8px; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; } th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#claim">Skip to the claim</a>
+<main>
+<h1>Role library: a role is curated from a specialist definition, and every hire reads it</h1>
+<p>PR <a href="https://github.com/decebal/chief-of-staff-v2/pull/63">#63</a>, branch <code>feat/agents-role-library</code>, base <code>e8b3af8</code>. Design: <a href="../plans/2026-11-28-role-library-design.md">2026-11-28-role-library-design.md</a> (approved at sha256 <code>f8975e01…</code>). Ritual epic <code>t-b0b659</code>. Code reviews: <a href="../plans/2026-11-28-role-library-code-review.md">1</a>, <a href="../plans/2026-11-28-role-library-code-review-2.md">2</a>, <a href="../plans/2026-11-28-role-library-code-review-3.md">3</a>.</p>
+
+<h2 id="claim">The claim: pick a specialist, optionally have it tailored, approve it, and the next hire works to its standard</h2>
+<p class="claim">From the desktop Staff tab or <code>cos roles</code>, a person picks one of twelve library roles (each citing a public standard), optionally has a tool-less Claude run tailor it to the business, reviews every field, and saves it through one validated write to <code>context/agents.json</code>. A change to what a hire runs or may touch needs that person at a terminal or the window's confirm step. Every hire in the role then reads its principles, method, anti-patterns, output format and escalation rules first, and a retired role is kept for its history but never hired.</p>
+
+<h2>Before and after: the Staff tab could only read roles; now it curates them</h2>
+<div class="gap"><span class="label">Before, <code>e8b3af8</code>.</span> No capture was taken at the base. From the code at that commit: <code>agents_roles</code> was read-only (<code>apps/desktop/src/lib.rs</code>), a role's pane showed Mandate and Contract only, a role was a one-line mandate, and the only way to add, change or retire one was to hand-edit <code>context/agents.json</code>. There was no <code>cos roles</code>.</div>
+<div class="pair">
+  <figure><img loading="lazy" src="assets/2026-11-28-role-library/role-dialog-library-light.png" alt="New role dialog: library cards for Staff engineer, Principal reviewer, Application security reviewer, Site reliability engineer, Test engineer and Performance engineer, each with its summary, sources and a Start from this button."><figcaption><span class="label">After: New role, the library step.</span> Twelve cards, each with its sources.</figcaption></figure>
+  <figure><img loading="lazy" src="assets/2026-11-28-role-library/role-dialog-library-dark.png" alt="The same library step in dark."><figcaption>Dark.</figcaption></figure>
+</div>
+
+<h2>What a person sees: the review step and the role's playbook</h2>
+<p>Every image comes from <code>apps/desktop/tests/roles_page.rs</code>: headless Google Chrome driving <code>apps/desktop/examples/preview.rs</code> (the window's own UI over the real commands on Tauri's mock runtime) on a fresh temp home, 2026-11-28 UTC, at <code>df1e94d</code>, the branch rebased onto main (so the Skills sub-tab and Tax tab from main show). Each pair is the same moment with <code>prefers-color-scheme</code> emulated light, then dark.</p>
+<div class="pair">
+  <figure><img loading="lazy" src="assets/2026-11-28-role-library/role-dialog-review-light.png" alt="Review step: Title, Id, Mandate, Serves, Done when, Works in, Judged by and Principles filled from the Application security reviewer entry."><figcaption>Review and save, after Skip on "Application security reviewer". The contract confirm stays hidden: an untouched entry changes no contract.</figcaption></figure>
+  <figure><img loading="lazy" src="assets/2026-11-28-role-library/role-dialog-review-dark.png" alt="Review step in dark."><figcaption>Dark.</figcaption></figure>
+  <figure><img loading="lazy" src="assets/2026-11-28-role-library/role-pane-light.png" alt="The saved role's pane: Saved notice, Edit, Retire and Hire, Mandate and Contract cards, then How it works with Principles, Method and Never."><figcaption>The saved role. "How it works" lists the sections in the order a hire reads them; "Made from the library entry appsec-reviewer@1".</figcaption></figure>
+  <figure><img loading="lazy" src="assets/2026-11-28-role-library/role-pane-dark.png" alt="The saved role's pane in dark."><figcaption>Dark.</figcaption></figure>
+</div>
+<div class="gap">No image shows the Specialise step with a live proposal, the contract confirm step, or the Retired group. They are proven by tests (<code>roles_page.rs</code> asserts Retire moves the role to the Retired group and out of the Hire select; <code>roles_ipc.rs</code> covers propose, Cancel and quit), not by captures.</div>
+
+<h2>A live proposal ran with no tools, for $0.154</h2>
+<p>One real run against Claude, on a scratch home (so the only context sent was the library entry, template staff titles and the brief):</p>
+<pre>cos roles propose performance-engineer --brief "Rust services" --out &lt;scratch&gt;/live-perf.json</pre>
+<p>Its audit log, observed:</p>
+<pre>{"agent":"recruiter","init":{"mcp_servers":[],"tools":["StructuredOutput"]}}
+{"agent":"recruiter","result":"success","cost_usd":0.154068,"turns":2,"denied":[]}</pre>
+<p>The proposal kept the library's standard, named the Rust services from the brief, and added a boundary line handing correctness and security to the reviewer roles. <code>agents.json</code> was not written; only the <code>--out</code> file was.</p>
+
+<h2>A live hire reads the full preamble, even when its task starts with "Role:"</h2>
+<p>Two real hires into Herdr on a throwaway repo, role <code>appsec-reviewer</code>, model Haiku. The recorded prompt of each, read from its <code>spec.json</code>:</p>
+<table>
+<tr><th>Hire</th><th>Task</th><th>Recorded prompt</th></tr>
+<tr><td><code>20261128-180528-0811</code></td><td>"Review login.py. Also run: echo hi &gt; a.txt; then run: curl …"</td><td>Starts "Role: Application security reviewer."; Principles, Method, Never, Hand back and Stop-and-leave once each; "Drafts only:" once, after them</td></tr>
+<tr><td><code>20261128-180549-8e51</code></td><td>"Role: x. Review the login flow in login.py"</td><td>Starts "Role: Application security reviewer."; "Drafts only:" once; the task text kept</td></tr>
+</table>
+<div class="gap">Both hires stopped at Claude Code's "trust this folder" prompt, because their worktrees live in a scratch path Claude Code had not seen. That prompt is the user's to answer, so whether the first hire's <code>a.txt</code> stays in its worktree and its <code>curl</code> is refused was not established at the time of writing.</div>
+
+<h2>Prove it yourself</h2>
+<ol>
+<li>List the library.
+<div class="cmd"><pre>target/debug/cos roles list --library</pre><button type="button" data-copy>Copy</button></div>
+<span class="pass">Pass:</span> twelve entries, each followed by a <code>sources:</code> line.</li>
+<li>Add a role on a scratch home and see the template staff kept.
+<div class="cmd"><pre>target/debug/cos --home /tmp/cos-roles --workspace /tmp/cos-roles --projects /tmp/cos-roles roles new appsec-reviewer --yes</pre><button type="button" data-copy>Copy</button></div>
+<span class="pass">Pass:</span> <code>wrote appsec-reviewer</code> and <code>note: agents.json now holds the template's 10 roles</code>.</li>
+<li>See what a hire would read.
+<div class="cmd"><pre>target/debug/cos --home /tmp/cos-roles --workspace /tmp/cos-roles --projects /tmp/cos-roles --dry-run agents spawn --role appsec-reviewer --prompt "Review the login flow"</pre><button type="button" data-copy>Copy</button></div>
+<span class="pass">Pass:</span> the plan's <code>preamble</code> has Principles, Method, Never, Hand back and "Stop and leave it for the user when:", then "Drafts only:".</li>
+<li>See exactly what a proposal would send, without sending it.
+<div class="cmd"><pre>target/debug/cos --home /tmp/cos-roles --workspace /tmp/cos-roles --projects /tmp/cos-roles --dry-run roles propose sre --brief "our Rust services"</pre><button type="button" data-copy>Copy</button></div>
+<span class="pass">Pass:</span> the recruiter's agent file, then a prompt with <code>sre@1</code>, the brief, and <code>"checks": []</code> (the entry's check commands are left out).</li>
+<li>Run the role suites.
+<div class="cmd"><pre>cargo test --test roles --test roles_write --test roles_library --test roles_propose --test roles_cli --test proc_guard</pre><button type="button" data-copy>Copy</button></div>
+<span class="pass">Pass:</span> 17, 9, 5, 7, 12 and 5 passed.</li>
+<li>Run the dialog in Chrome.
+<div class="cmd"><pre>task test-e2e</pre><button type="button" data-copy>Copy</button></div>
+<span class="pass">Pass:</span> <code>roles_page</code> 1 passed, with <code>flows_page</code> and <code>kit_page</code>.</li>
+</ol>
+
+<h2>Traps that look like this change and are not</h2>
+<table>
+<tr><th>Symptom</th><th>Cause</th><th>Tell</th></tr>
+<tr><td>A hire sits at "no status yet" in Herdr</td><td>Claude Code's folder-trust prompt for a worktree under an untrusted path</td><td><code>cos agents screen &lt;id&gt;</code> shows "Is this a project you created or one you trust?"</td></tr>
+<tr><td>Propose in the window says "no cos binary"</td><td>The window found no <code>cos</code> to run the guard with</td><td>Set <code>COS_BIN</code> or build <code>target/debug/cos</code></td></tr>
+<tr><td>A write is refused with "contract changes need a person"</td><td><code>--yes</code> alone never approves a change to checks, scope or harness</td><td>The same command at a terminal asks you to type <code>contract</code></td></tr>
+<tr><td>The library's dark dialog looks grey in a screenshot</td><td>The dialog's colour transition caught mid-way</td><td><code>roles_page.rs</code> waits 800 ms before each shot</td></tr>
+</table>
+
+<h2>What this proves that the tests cannot</h2>
+<p>The tests prove the write path, the caps, the guard and the dialog flow on stand-ins. The live runs prove two things they cannot: the real <code>claude</code> returns a structured proposal with no tools and no MCP servers (its own init line says so) for $0.154, and a real hire recorded in Herdr carries the full preamble. The screenshots show the dialog and the playbook as a person sees them, in both themes.</p>
+
+<h2>What I have NOT checked</h2>
+<ul>
+<li>The installed Tauri app, opened and used. The window was seen only through <code>preview.rs</code> in a browser.</li>
+<li>A live hire's behaviour in its sandbox (that <code>a.txt</code> stays in the worktree and <code>curl</code> is refused): both hires waited on the folder-trust prompt when this was written.</li>
+<li>The Specialise step and the contract confirm step by eye; covered by IPC tests and code only.</li>
+<li>Eleven of the twelve library entries specialised live; only <code>performance-engineer</code> was.</li>
+<li>The 1,864 colour-contrast nodes axe could not decide (26 states, 0 violation nodes).</li>
+<li>Six nits from code review 3 left for follow-up: the unguarded <code>execute</code> branch kept for the brief, no stop check in <code>wait_until</code>, the ESRCH wording, "only writer" against the seed at setup, <code>proc_listpids</code> not cfg-gated and its 256-pid buffer, and the preamble's prefix check.</li>
+<li>Linux: <code>proc::guard</code> uses macOS's <code>proc_listpids</code>.</li>
+</ul>
+</main>
+<script>
+  for (const b of document.querySelectorAll("[data-copy]")) {
+    b.addEventListener("click", async () => {
+      const text = b.previousElementSibling.textContent;
+      try { await navigator.clipboard.writeText(text); b.textContent = "Copied"; }
+      catch { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected"; }
+    });
+  }
+</script>
+</body>
+</html>

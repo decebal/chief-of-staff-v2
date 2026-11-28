@@ -139,6 +139,9 @@ pub struct Plan {
     pub warnings: Vec<String>,
     /// Why nothing will start, when it will not.
     pub refused: Option<String>,
+    /// What the hire reads before the prompt (`policy::preamble`), when it
+    /// has a role.
+    pub preamble: Option<String>,
 }
 
 pub struct Where<'a> {
@@ -220,6 +223,10 @@ pub fn plan(
     let skills = skill_set(at, &policy, role, repo.as_deref(), skills_ask);
     let mut prompt = task.prompt.clone();
     if let (Some(draft), Some(original)) = (&contract.done_when, &contract.finish_line) {
+        let (draft, original) = (
+            super::roles::clean(draft, 2 * super::roles::CAPS.text),
+            super::roles::clean(original, super::roles::CAPS.text),
+        );
         prompt.push_str(&format!(
             "\n\nYour finish line here: {draft} The deliverable's own finish line, \"{original}\", is a step for the user, outside your sandbox."
         ));
@@ -254,6 +261,7 @@ pub fn plan(
         skills,
         warnings,
         refused,
+        preamble: role.map(policy::preamble),
     })
 }
 
