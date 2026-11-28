@@ -194,8 +194,20 @@ pub fn transient(o: &Outcome) -> bool {
 /// Runs `run` and appends every tool call to `audit`. An error result comes
 /// back as a [`Failed`].
 pub fn execute(program: &Path, install: &Path, audit: &Path, run: &Run) -> Result<Outcome> {
+    checkout_exists(install)?;
     let cmd = command_with(program, install, run);
     execute_cmd(cmd, audit, run, &AtomicBool::new(false))
+}
+
+/// A missing cwd fails the spawn with ENOENT, which reads as "no claude".
+fn checkout_exists(install: &Path) -> Result<()> {
+    if !install.is_dir() {
+        bail!(
+            "cos was built in {}, which no longer exists; reinstall cos from a checkout that stays (`task install`)",
+            install.display()
+        );
+    }
+    Ok(())
 }
 
 /// [`execute`] that ends, killed and reaped by this thread, when `stop` is
@@ -210,6 +222,7 @@ pub fn execute_until(
     guard: &Path,
     stop: &AtomicBool,
 ) -> Result<Outcome> {
+    checkout_exists(install)?;
     let cmd = proc::guarded(guard, &command_with(program, install, run), run.deadline);
     execute_cmd(cmd, audit, run, stop)
 }
