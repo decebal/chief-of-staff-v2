@@ -67,6 +67,7 @@ fn open_with(root: &Path, cos: Option<PathBuf>) -> (tauri::App<MockRuntime>, Win
         data_dir: root.join("data"),
         log_dir: root.join("logs"),
         ui_state_file: root.join("ui-state.json"),
+        mods_dir: root.join("mods"),
         dashboards_file: None,
         sources: Sources::default(),
         cos_bin: cos,

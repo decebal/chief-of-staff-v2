@@ -682,7 +682,15 @@ fn run(cli: &Cli, auth: cos::auth::Source, signals: Option<libc::sigset_t>) -> R
         } => {
             let bin = match bin {
                 Some(b) => b.clone(),
-                None => std::env::current_exe().context("locate the cos binary")?,
+                None => {
+                    let home = install_dir();
+                    anyhow::ensure!(
+                        home.is_dir(),
+                        "cos was built in {}, which no longer exists; its briefs could not start. Reinstall cos from a checkout that stays (`task install`)",
+                        home.display()
+                    );
+                    std::env::current_exe().context("locate the cos binary")?
+                }
             };
             let done = cos::daemon::install::install(&cos::daemon::install::Install {
                 bin,

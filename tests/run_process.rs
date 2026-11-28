@@ -425,6 +425,31 @@ fn the_run_childs_children_get_its_budget_but_never_its_record_id_or_owner() {
 }
 
 #[test]
+fn a_claude_run_from_a_removed_checkout_names_the_checkout_and_spawns_nothing() {
+    let h = home("gone-install");
+    let gone = h.join("removed-worktree");
+    let run = cos::claude::Run {
+        agent: "tactician",
+        model: "sonnet",
+        prompt: "hi".into(),
+        json_schema: None,
+        max_budget_usd: 0.1,
+        tools: cos::claude::Toolset::None,
+        deadline: Duration::from_secs(5),
+        denied: Vec::new(),
+    };
+    let err = cos::claude::execute(Path::new(FAKE_CLAUDE), &gone, &h.join("audit.jsonl"), &run)
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("removed-worktree"), "{err}");
+    assert!(err.contains("no longer exists"), "{err}");
+    assert!(
+        !h.join("audit.jsonl").exists(),
+        "the run got past the check"
+    );
+}
+
+#[test]
 fn a_brief_meeting_a_probe_over_a_dead_holder_takes_the_lock_once_the_probe_lets_go() {
     use std::os::fd::AsRawFd;
     let h = home("dead-holder");
