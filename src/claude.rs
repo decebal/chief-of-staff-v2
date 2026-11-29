@@ -205,14 +205,10 @@ pub fn execute_until(
     install: &Path,
     audit: &Path,
     run: &Run,
-    guard: Option<&Path>,
+    guard: &Path,
     stop: &AtomicBool,
 ) -> Result<Outcome> {
-    let cmd = command_with(program, install, run);
-    let cmd = match guard {
-        Some(cos) => proc::guarded(cos, &cmd, run.deadline),
-        None => cmd,
-    };
+    let cmd = proc::guarded(guard, &command_with(program, install, run), run.deadline);
     execute_cmd(cmd, audit, run, stop)
 }
 

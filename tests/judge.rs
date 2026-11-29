@@ -92,6 +92,7 @@ fn judged(
             explicit: Default::default(),
             role: None,
             skills: None,
+            preamble_applied: false,
         },
         Path::new(COS),
     )

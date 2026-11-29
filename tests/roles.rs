@@ -422,6 +422,7 @@ fn a_prompt_that_starts_with_role_still_gets_the_preamble_once() {
         explicit: policy::Explicit::default(),
         role: Some("appsec".into()),
         skills: None,
+        preamble_applied: false,
     };
     p.apply(&mut req, policy::Explicit::default()).unwrap();
     assert!(
@@ -435,6 +436,17 @@ fn a_prompt_that_starts_with_role_still_gets_the_preamble_once() {
         req.prompt.matches("Drafts only:").count(),
         1,
         "applied twice, the preamble is added once: {}",
+        req.prompt
+    );
+
+    let pre = policy::preamble(p.roles.iter().find(|r| r.id == "appsec").unwrap());
+    req.prompt = format!("{pre}\n\nReview the login flow");
+    req.preamble_applied = false;
+    p.apply(&mut req, policy::Explicit::default()).unwrap();
+    assert_eq!(
+        req.prompt.matches("Drafts only:").count(),
+        2,
+        "a task that quotes the preamble is task text, not proof it was applied: {}",
         req.prompt
     );
 }

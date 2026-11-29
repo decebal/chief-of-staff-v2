@@ -251,7 +251,7 @@ pub fn propose(cfg: &crate::pipeline::Config, a: &ProposeArgs) -> Result<()> {
         .transpose()?;
     trap_signals();
     let cos = std::env::current_exe().context("locate the cos binary")?;
-    let got = super::propose(cfg, e, &ctx, a.id, Some(&cos), &STOP)?;
+    let got = super::propose(cfg, e, &ctx, a.id, &cos, &STOP)?;
     if let Some(path) = &out {
         let mut f = std::fs::OpenOptions::new()
             .write(true)

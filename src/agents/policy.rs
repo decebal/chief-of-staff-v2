@@ -323,9 +323,9 @@ impl Policy {
             if req.model.is_none() {
                 req.model = r.model.clone();
             }
-            let pre = preamble(r);
-            if !req.prompt.starts_with(&format!("{pre}\n\n")) {
-                req.prompt = format!("{pre}\n\n{}", req.prompt);
+            if !req.preamble_applied {
+                req.prompt = format!("{}\n\n{}", preamble(r), req.prompt);
+                req.preamble_applied = true;
             }
         }
         if let (false, Some(d)) = (explicit.deadline, t.deadline_secs) {

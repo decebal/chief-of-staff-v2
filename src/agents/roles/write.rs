@@ -1,4 +1,5 @@
-//! The only writer of `context/agents.json`. Every change goes through
+//! The only writer of `context/agents.json` after first setup, which copies the
+//! template (`business::seed_context`). Every change goes through
 //! [`apply`]: lock, digest check, contract approval, validation, a byte-equal
 //! round trip, one level of undo, atomic replace. A refusal leaves the file
 //! as it was.

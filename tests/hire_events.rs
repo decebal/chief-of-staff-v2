@@ -495,6 +495,7 @@ fn request(program: &str, repo: Option<PathBuf>, prompt: &str) -> Request {
         explicit: cos::agents::policy::Explicit { deadline: true },
         role: None,
         skills: None,
+        preamble_applied: false,
     }
 }
 

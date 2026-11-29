@@ -456,6 +456,7 @@ impl Plan {
             explicit: run.explicit,
             role: self.role,
             skills: self.skills,
+            preamble_applied: false,
         })
     }
 }

@@ -343,6 +343,9 @@ pub struct Request {
     pub role: Option<String>,
     /// The skill set the plan resolved; `None` runs with the machine's skills.
     pub skills: Option<skills::SkillSet>,
+    /// Set by `policy::apply` once the role's preamble is in `prompt`, so a
+    /// second apply never adds it again.
+    pub preamble_applied: bool,
 }
 
 /// One agent prompt from a saved run, numbered as the report numbers it.

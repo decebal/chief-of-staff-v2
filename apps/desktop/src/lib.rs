@@ -1474,7 +1474,7 @@ fn roles_propose<R: Runtime>(
     drop(slot);
     std::thread::spawn(move || {
         let cfg = propose_config(&s);
-        let out = agents::roles::propose(&cfg, entry, &ctx, new_id.as_deref(), Some(&guard), &stop);
+        let out = agents::roles::propose(&cfg, entry, &ctx, new_id.as_deref(), &guard, &stop);
         let payload = match out {
             Ok(p) => json!({ "ok": true, "proposal": p }),
             Err(e) if e.is::<cos::proc::Cancelled>() => json!({ "ok": false, "cancelled": true }),

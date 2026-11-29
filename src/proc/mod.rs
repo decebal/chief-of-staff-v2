@@ -238,7 +238,7 @@ fn stream_lines_on_until(
             Err(mpsc::RecvTimeoutError::Disconnected) => break,
         }
     }
-    let status = wait_until(&mut child, &until)?;
+    let status = wait_or_stop(&mut child, &until, stop)?;
     Ok((status, err.finish(pgid)))
 }
 
@@ -325,9 +325,19 @@ impl Drain {
 }
 
 pub fn wait_until(child: &mut Child, until: &Deadline) -> Result<ExitStatus> {
+    wait_or_stop(child, until, &AtomicBool::new(false))
+}
+
+/// [`wait_until`] that kills and reaps `child` and fails with [`Cancelled`]
+/// once `stop` is set.
+fn wait_or_stop(child: &mut Child, until: &Deadline, stop: &AtomicBool) -> Result<ExitStatus> {
     loop {
         if let Some(status) = child.try_wait()? {
             return Ok(status);
+        }
+        if stop.load(Ordering::SeqCst) {
+            kill_and_reap(child);
+            return Err(Cancelled.into());
         }
         if until.expired() {
             kill_and_reap(child);
@@ -344,8 +354,10 @@ pub fn kill_and_reap(child: &mut Child) {
 }
 
 /// SIGKILL to every process in group `pgid`. A pgid stays reserved while any
-/// member lives, so this cannot reach an unrelated process once the group
-/// has members; with none left it is a no-op (ESRCH).
+/// member lives, so while one does this reaches only the group. Once the last
+/// member is gone the pid can be reused by a new group leader and this would
+/// reach it; the short gap between the leader's reap and this call is the
+/// only thing that keeps that rare.
 pub fn kill_group(pgid: libc::pid_t) {
     if pgid > 0 {
         // SAFETY: signalling a process group we created; no memory is touched.
@@ -438,20 +450,33 @@ pub fn guard(
 const SWEEP_GRACE: Duration = Duration::from_millis(300);
 
 /// `PROC_PGRP_ONLY` from `<libproc.h>`; the libc crate does not export it.
+#[cfg(target_os = "macos")]
 const PROC_PGRP_ONLY: u32 = 2;
 
-/// Every process in group `pgid`, from the kernel's process table.
+/// Every process in group `pgid`, from the kernel's process table. The buffer
+/// is sized from the kernel's own count, with room for members that start
+/// between the two calls.
+#[cfg(target_os = "macos")]
 fn group_members(pgid: libc::pid_t) -> Vec<libc::pid_t> {
-    let mut pids = vec![0 as libc::pid_t; 256];
-    let bytes = (pids.len() * std::mem::size_of::<libc::pid_t>()) as libc::c_int;
+    let size = std::mem::size_of::<libc::pid_t>();
+    // SAFETY: a null buffer of length 0 only asks for the size needed.
+    let need = unsafe { libc::proc_listpids(PROC_PGRP_ONLY, pgid as u32, std::ptr::null_mut(), 0) };
+    let mut pids = vec![0 as libc::pid_t; (need.max(0) as usize) / size + 64];
+    let bytes = (pids.len() * size) as libc::c_int;
     // SAFETY: the buffer is `bytes` long and only written by the call.
     let n = unsafe {
         libc::proc_listpids(PROC_PGRP_ONLY, pgid as u32, pids.as_mut_ptr().cast(), bytes)
     };
-    let got = (n.max(0) as usize) / std::mem::size_of::<libc::pid_t>();
-    pids.truncate(got.min(pids.len()));
+    pids.truncate(((n.max(0) as usize) / size).min(pids.len()));
     pids.retain(|&p| p > 0);
     pids
+}
+
+/// Off macOS the guard cannot list its group, so it ends with the SIGTERM it
+/// sent and no SIGKILL sweep.
+#[cfg(not(target_os = "macos"))]
+fn group_members(_pgid: libc::pid_t) -> Vec<libc::pid_t> {
+    Vec::new()
 }
 
 /// Whether `pid` exists (a zombie counts).
