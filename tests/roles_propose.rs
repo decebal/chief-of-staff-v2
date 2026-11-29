@@ -220,7 +220,7 @@ fn run(home: &Path, mode: &str) -> anyhow::Result<roles::ProposalOut> {
         entry(),
         &ctx,
         None,
-        Some(Path::new(COS)),
+        Path::new(COS),
         &AtomicBool::new(false),
     )
 }

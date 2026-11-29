@@ -92,6 +92,7 @@ fn request(repo: &Path, prompt: &str) -> Request {
         explicit: Explicit::default(),
         role: None,
         skills: None,
+        preamble_applied: false,
     }
 }
 

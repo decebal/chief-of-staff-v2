@@ -172,3 +172,38 @@ fn the_stop_flag_kills_and_reaps_from_the_spawning_thread() {
     assert!(gone_within(me, Duration::from_secs(3)));
     assert!(gone_within(child, Duration::from_secs(3)));
 }
+
+#[test]
+fn the_stop_flag_still_ends_a_child_that_lingers_after_its_last_line() {
+    let dir = scratch("stop-after-result");
+    let p = dir.join("lingers.sh");
+    std::fs::write(
+        &p,
+        format!(
+            "#!/bin/bash\necho result\necho $$ > {d}/self\nexec sleep 600\n",
+            d = dir.display()
+        ),
+    )
+    .unwrap();
+    let mut perm = std::fs::metadata(&p).unwrap().permissions();
+    std::os::unix::fs::PermissionsExt::set_mode(&mut perm, 0o755);
+    std::fs::set_permissions(&p, perm).unwrap();
+    let stop = Arc::new(AtomicBool::new(false));
+    let flag = stop.clone();
+    let run = std::thread::spawn(move || {
+        let mut cmd = Command::new(&p);
+        cos::proc::stream_lines_until(&mut cmd, Duration::from_secs(60), &flag, |_| Ok(false))
+    });
+    let me = pid(&dir, "self");
+    std::thread::sleep(Duration::from_millis(200));
+    let at = Instant::now();
+    stop.store(true, Ordering::SeqCst);
+    let err = run.join().unwrap().unwrap_err();
+    assert!(err.is::<cos::proc::Cancelled>(), "{err:#}");
+    assert!(
+        at.elapsed() < Duration::from_secs(3),
+        "took {:?}",
+        at.elapsed()
+    );
+    assert!(gone_within(me, Duration::from_secs(3)));
+}

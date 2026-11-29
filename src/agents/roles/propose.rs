@@ -238,13 +238,13 @@ pub fn sent_text(install: &Path, prompt: &str) -> String {
 }
 
 /// One specialise run, owned by the calling thread: under `cos proc-guard`
-/// when `guard` names the cos binary, ended on `stop`, never retried.
+/// run from `guard`, the cos binary; ended on `stop`, never retried.
 pub fn propose(
     cfg: &crate::pipeline::Config,
     entry: &LibraryEntry,
     ctx: &SpecialiseContext,
     id: Option<&str>,
-    guard: Option<&Path>,
+    guard: &Path,
     stop: &AtomicBool,
 ) -> Result<ProposalOut> {
     let run = cfg.propose_run(specialise_prompt(entry, ctx));

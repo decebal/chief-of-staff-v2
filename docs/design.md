@@ -310,7 +310,7 @@ hand-edited role cannot open a section of its own or outgrow about 2,400
 tokens. `templates/roles/` ships twelve specialist entries, compiled in, each
 citing its public source.
 
-`roles::apply` is the only writer of agents.json: a lock naming its pid, the
+`roles::apply` is the only writer of agents.json after first setup: a lock naming its pid, the
 digest the caller read, a refusal for a file that does not parse, a person's
 approval for any contract change (a typed `contract` at a terminal, or the
 window's confirm step), no new refuse-level problem, a byte-equal round trip,

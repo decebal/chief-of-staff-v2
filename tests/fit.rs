@@ -272,6 +272,7 @@ fn a_researcher_needs_no_repo_and_a_builder_without_one_is_refused_at_spawn_too(
         explicit: policy::Explicit::default(),
         role: Some("builder".into()),
         skills: None,
+        preamble_applied: false,
     };
     let err =
         cos::agents::spawn(&pinned(&home), req, std::path::Path::new("/bin/false")).unwrap_err();
