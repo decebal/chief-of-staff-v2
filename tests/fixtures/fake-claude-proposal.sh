@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stands in for `claude -p <prompt> --output-format stream-json` in a role
+# Stands in for `claude -p --output-format stream-json` in a role
 # proposal run, driven by $FAKE_PROPOSAL:
 #   ok          a valid proposal as structured_output
 #   bad-schema  structured_output that is not a proposal
@@ -7,13 +7,12 @@
 #   overcap     a proposal with eleven method steps, one over the cap
 #   slow        starts a `sleep` child, writes its own and the child's pid to
 #               $FAKE_PID_DIR/self and /child, prints a line every 0.5 s, never ends
-# The prompt (the argument after -p) is written to $FAKE_PID_DIR/prompt when set.
-prompt=""
-args=("$@")
-for i in "${!args[@]}"; do
-  [ "${args[$i]}" = "-p" ] && prompt="${args[$((i + 1))]}"
-done
-[ -n "$FAKE_PID_DIR" ] && printf '%s' "$prompt" > "$FAKE_PID_DIR/prompt"
+# The prompt (stdin) is written to $FAKE_PID_DIR/prompt when set.
+if [ -n "$FAKE_PID_DIR" ]; then
+  cat > "$FAKE_PID_DIR/prompt"
+else
+  cat > /dev/null
+fi
 echo '{"type":"system","subtype":"init","session_id":"sess-proposal"}'
 proposal='{"title":"Performance engineer","mandate":"Find where the Rust services spend time, using the USE method on each resource.","serves":"Deliverables about latency","sandbox":"Its own worktree; writes PERF.md only.","judged":"PERF.md exists and every claim names its measurement.","done_when":"PERF.md names the bottleneck with evidence.","principles":["Measure before changing anything.","Every claim names the command that produced it.","Check utilisation, saturation and errors for each resource.","Compare against a baseline from the same machine.","Report the limit, not the symptom."],"method":["List the resources.","Measure utilisation.","Measure saturation.","Measure errors.","Write PERF.md."],"anti_patterns":["Tuning without a baseline.","Quoting a benchmark from another machine.","Reporting averages without the tail.","Changing code in a measurement task."],"output_format":"PERF.md: Summary, Resources (table), Bottleneck, Evidence, Not measured.","escalation":["A measurement needs production access.","The bottleneck is in a dependency.","The baseline cannot be reproduced."],"rationale":"Kept the USE method; named the Rust services from the brief."}'
 case "$FAKE_PROPOSAL" in

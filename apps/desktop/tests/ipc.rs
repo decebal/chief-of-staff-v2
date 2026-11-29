@@ -1305,7 +1305,7 @@ fn businesses_spawns_no_ps() {
     );
     let pid = launcher.0.id() as i32;
     let until = Instant::now() + Duration::from_secs(10);
-    while !cos::proc::exe(pid).is_some_and(|e| e.file_name().is_some_and(|f| f == "cos")) {
+    while cos::proc::exe(pid).is_none_or(|e| e.file_name().is_none_or(|f| f != "cos")) {
         assert!(Instant::now() < until, "cos {pid} never ran");
         std::thread::sleep(Duration::from_millis(20));
     }
@@ -2303,7 +2303,7 @@ fn a_killed_launcher_turns_its_row_lost_within_one_tick() {
     );
     let pid = launcher.0.id() as i32;
     let until = Instant::now() + Duration::from_secs(10);
-    while !cos::proc::exe(pid).is_some_and(|e| e.file_name().is_some_and(|f| f == "cos")) {
+    while cos::proc::exe(pid).is_none_or(|e| e.file_name().is_none_or(|f| f != "cos")) {
         assert!(Instant::now() < until, "cos {pid} never ran");
         std::thread::sleep(Duration::from_millis(20));
     }
