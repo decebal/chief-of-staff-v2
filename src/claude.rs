@@ -110,7 +110,9 @@ pub struct Outcome {
 }
 
 /// The `claude` invocation for `run`, with `install` as cwd so cos's own
-/// CLAUDE.md and `.claude/agents` load whichever business is active.
+/// CLAUDE.md and `.claude/agents` load whichever business is active. The
+/// prompt is not an argument: [`execute`] pipes it to stdin, because a brief's
+/// prompt can pass macOS's 1 MiB `ARG_MAX`.
 pub fn command(install: &Path, run: &Run) -> Command {
     command_with(Path::new("claude"), install, run)
 }
@@ -119,7 +121,7 @@ pub fn command(install: &Path, run: &Run) -> Command {
 pub fn command_with(program: &Path, install: &Path, run: &Run) -> Command {
     let mut cmd = Command::new(program);
     cmd.current_dir(install)
-        .args(["-p", &run.prompt])
+        .arg("-p")
         .args(["--output-format", "stream-json", "--verbose"])
         .args(["--agent", run.agent, "--model", run.model])
         // User settings carry ~80k tokens of rules and skills a brief never reads.
@@ -216,49 +218,51 @@ fn execute_cmd(mut cmd: Command, audit: &Path, run: &Run, stop: &AtomicBool) -> 
     let mut log = AuditLog::open(audit, run.agent)?;
     let mut outcome = None;
     let mut called = Vec::new();
-    let (status, stderr) = proc::stream_lines_until(&mut cmd, run.deadline, stop, |line| {
-        if let Ok(raw) = serde_json::from_str::<Value>(line)
-            && raw["type"] == "system"
-            && raw["subtype"] == "init"
-        {
-            log.init(&raw)?;
-        }
-        let Ok(event) = serde_json::from_str::<Event>(line) else {
-            return Ok(true);
-        };
-        match event {
-            Event::Assistant {
-                message,
-                parent_tool_use_id,
-            } => {
-                for block in message.content {
-                    if let Block::ToolUse { id, name, input } = block {
-                        log.tool_use(&id, &name, &input, parent_tool_use_id.as_deref())?;
-                        called.push(name);
+    let prompt = run.prompt.as_bytes();
+    let (status, stderr) =
+        proc::stream_lines_with_input_until(&mut cmd, prompt, run.deadline, stop, |line| {
+            if let Ok(raw) = serde_json::from_str::<Value>(line)
+                && raw["type"] == "system"
+                && raw["subtype"] == "init"
+            {
+                log.init(&raw)?;
+            }
+            let Ok(event) = serde_json::from_str::<Event>(line) else {
+                return Ok(true);
+            };
+            match event {
+                Event::Assistant {
+                    message,
+                    parent_tool_use_id,
+                } => {
+                    for block in message.content {
+                        if let Block::ToolUse { id, name, input } = block {
+                            log.tool_use(&id, &name, &input, parent_tool_use_id.as_deref())?;
+                            called.push(name);
+                        }
                     }
+                    Ok(true)
                 }
-                Ok(true)
-            }
-            Event::User { message } => {
-                for block in message.content {
-                    if let Block::ToolResult {
-                        tool_use_id,
-                        is_error: true,
-                        content,
-                    } = block
-                    {
-                        log.tool_error(&tool_use_id, &content)?;
+                Event::User { message } => {
+                    for block in message.content {
+                        if let Block::ToolResult {
+                            tool_use_id,
+                            is_error: true,
+                            content,
+                        } = block
+                        {
+                            log.tool_error(&tool_use_id, &content)?;
+                        }
                     }
+                    Ok(true)
                 }
-                Ok(true)
+                Event::Result(o) => {
+                    outcome = Some(o);
+                    Ok(false)
+                }
+                Event::System { .. } | Event::Other => Ok(true),
             }
-            Event::Result(o) => {
-                outcome = Some(o);
-                Ok(false)
-            }
-            Event::System { .. } | Event::Other => Ok(true),
-        }
-    })?;
+        })?;
 
     let Some(mut outcome) = outcome else {
         bail!(

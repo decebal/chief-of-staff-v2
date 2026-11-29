@@ -176,7 +176,7 @@ pub fn stream_lines_on(
     deadline: Duration,
     on_line: impl FnMut(&str) -> Result<bool>,
 ) -> Result<(ExitStatus, String)> {
-    stream_lines_on_until(clock, cmd, deadline, &AtomicBool::new(false), on_line)
+    stream_lines_on_until(clock, cmd, None, deadline, &AtomicBool::new(false), on_line)
 }
 
 /// The run was stopped through its flag before it ended.
@@ -200,18 +200,45 @@ pub fn stream_lines_until(
     stop: &AtomicBool,
     on_line: impl FnMut(&str) -> Result<bool>,
 ) -> Result<(ExitStatus, String)> {
-    stream_lines_on_until(&SystemClock, cmd, deadline, stop, on_line)
+    stream_lines_on_until(&SystemClock, cmd, None, deadline, stop, on_line)
+}
+
+/// [`stream_lines_until`] with `input` written to the child's stdin, which
+/// then closes. An argument is capped by the OS (macOS `ARG_MAX`, 1 MiB); a
+/// pipe is not.
+pub fn stream_lines_with_input_until(
+    cmd: &mut Command,
+    input: &[u8],
+    deadline: Duration,
+    stop: &AtomicBool,
+    on_line: impl FnMut(&str) -> Result<bool>,
+) -> Result<(ExitStatus, String)> {
+    stream_lines_on_until(&SystemClock, cmd, Some(input), deadline, stop, on_line)
 }
 
 fn stream_lines_on_until(
     clock: &dyn Clock,
     cmd: &mut Command,
+    input: Option<&[u8]>,
     deadline: Duration,
     stop: &AtomicBool,
     mut on_line: impl FnMut(&str) -> Result<bool>,
 ) -> Result<(ExitStatus, String)> {
+    use std::io::Write;
     let until = Deadline::on(clock, deadline);
-    let mut child = spawn_grouped(cmd.stdout(Stdio::piped()).stderr(Stdio::piped()))?;
+    cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
+    let mut child = match input {
+        None => spawn_grouped(cmd)?,
+        Some(_) => spawn_tracked(cmd.stdin(Stdio::piped()))?,
+    };
+    if let (Some(bytes), Some(mut stdin)) = (input, child.stdin.take()) {
+        let bytes = bytes.to_vec();
+        // A child that exits unread makes this write fail with EPIPE, which
+        // ends the thread; the child itself stays owned by this function.
+        thread::spawn(move || {
+            let _ = stdin.write_all(&bytes);
+        });
+    }
     let pgid = group_of(&child);
     let err = Drain::start(child.stderr.take());
     let rx = lines(child.stdout.take().context("child stdout not piped")?);
@@ -408,9 +435,10 @@ pub fn guard(
     if unsafe { libc::setpgid(0, 0) } != 0 {
         bail!("proc-guard could not lead a process group");
     }
+    // Inherited, so a prompt piped to the guard reaches the program it holds.
     let mut child = Command::new(program)
         .args(args)
-        .stdin(Stdio::null())
+        .stdin(Stdio::inherit())
         .spawn()
         .with_context(|| format!("spawn {program:?}"))?;
     let until = Deadline::after(limit);
