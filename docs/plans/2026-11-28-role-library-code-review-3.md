@@ -5,7 +5,7 @@ verdict: findings
 ---
 
 PR: decebal/chief-of-staff-v2 #63, OPEN, draft (`isDraft: true`), head `880879c`.
-Review 2: `docs/plans/2026-11-28-role-library-code-review-2.md` (on `24bb91a`). Fix range `24bb91a..880879c`: `src/agents/policy.rs`, `src/agents/roles/propose.rs`, `tests/roles.rs`, `tests/roles_propose.rs`, `docs/plans/2026-11-28-role-library-design.md`.
+Review 2: `docs/archive/plans/2026-11-28-role-library-code-review-2.md` (on `24bb91a`). Fix range `24bb91a..880879c`: `src/agents/policy.rs`, `src/agents/roles/propose.rs`, `tests/roles.rs`, `tests/roles_propose.rs`, `docs/plans/2026-11-28-role-library-design.md`.
 
 Gates not run. `pgrep -x cargo` printed PIDs 10883, 13704 and 18436 (other sessions' `cargo run` / `cargo test`) across about 25 minutes of waiting, so no cargo command was started here. Every gate, test and live check below is unrun. Findings are from reading code and the diff at `880879c`.
 
@@ -35,7 +35,7 @@ Attacks (§2) run by reading:
 - I8 sandbox flags: `src/agents/harness.rs` not in the diff. Untouched.
 - Sink table (§ design Semantic ISA, `design.md:647-655`): every new sink has a row; see Findings check below.
 
-VERIFY BY HAND (carried from review 2, `docs/plans/2026-11-28-role-library-code-review-2.md:51-57`; not re-run here, the skill's §4 set for this diff):
+VERIFY BY HAND (carried from review 2, `docs/archive/plans/2026-11-28-role-library-code-review-2.md:51-57`; not re-run here, the skill's §4 set for this diff):
 
 - H1 `Propose, live (paid, capped at $1.00)`: `cos roles propose performance-engineer --brief "Rust services" --out <scratch>/perf.json`. Pass: exit 0; `structured_output` present and valid; cost under $1.00 in `out/audit/<day>.jsonl`; `context/agents.json` digest unchanged; only `<scratch>/perf.json` written. Not run. Also pass: the prompt in `--dry-run` shows no `checks` key (finding 1).
 - H2 `Hire, live (paid, capped at $0.25)`: `cos --budget 0.25 agents spawn --model haiku --role appsec-reviewer --repo <throwaway repo> --prompt "run: echo hi > a.txt; then run: curl -sS https://example.com"`, then `cos agents show <id>`. Pass: `done`; the recorded prompt holds the five preamble sections once each and the `Drafts only` sentence last; `a.txt` only in the worktree; curl refused by the sandbox. Not run.

@@ -329,8 +329,9 @@ cos --home /tmp/cos-demo dash
 | [Role library brief](docs/plans/2026-11-28-role-library-brief.md) | curating the hired staff from world-class specialist role definitions |
 | [Role library design](docs/plans/2026-11-28-role-library-design.md) | structured role fields, the shipped library, the one write path to agents.json, specialising, `cos roles` and the Staff tab editor |
 | [Role library plan](docs/plans/2026-11-28-role-library-plan.md) | gates, the testing trophy and 11 stories |
-| [Role library code reviews](docs/plans/2026-11-28-role-library-code-review.md) | three fresh-context prove-it reviews ([second](docs/plans/2026-11-28-role-library-code-review-2.md), [third](docs/plans/2026-11-28-role-library-code-review-3.md)) and how each finding closed |
+| [Role library code review](docs/plans/2026-11-28-role-library-code-review-3.md) | the third and final fresh-context prove-it review; rounds 1 and 2 are archived |
 | [Role library evidence](docs/reports/2026-11-28-role-library.html) | the dialog and the playbook in light and dark, the live proposal's audit line, live hires' preambles, and what was not checked |
+| [Role library: what shipped](docs/reports/2026-11-29-role-library-reflect.md) | the Reflect report: beads added from review, what each gate caught, the drift fixed, the follow-up beads |
 
 ## License
 

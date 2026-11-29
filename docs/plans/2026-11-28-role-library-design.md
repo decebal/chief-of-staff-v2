@@ -4,23 +4,23 @@ Date: 2026-11-28. Brief: [2026-11-28-role-library-brief.md](2026-11-28-role-libr
 Epic: `t-b0b659`. Branch: `feat/agents-role-library`.
 
 Review history: round 1,
-[a](2026-11-28-role-library-design-review-r1-a.md) and
-[b](2026-11-28-role-library-design-review-r1-b.md), both `findings`, on
+[a](../archive/plans/2026-11-28-role-library-design-review-r1-a.md) and
+[b](../archive/plans/2026-11-28-role-library-design-review-r1-b.md), both `findings`, on
 `bbfbeb70…304a6f`. Round 2,
-[a](2026-11-28-role-library-design-review-r2-a.md) and
-[b](2026-11-28-role-library-design-review-r2-b.md), both `findings`, on
+[a](../archive/plans/2026-11-28-role-library-design-review-r2-a.md) and
+[b](../archive/plans/2026-11-28-role-library-design-review-r2-b.md), both `findings`, on
 `55a0b8fb…6dec61`. Round 3,
-[a](2026-11-28-role-library-design-review-r3-a.md) and
-[b](2026-11-28-role-library-design-review-r3-b.md), both `findings`, on
+[a](../archive/plans/2026-11-28-role-library-design-review-r3-a.md) and
+[b](../archive/plans/2026-11-28-role-library-design-review-r3-b.md), both `findings`, on
 `c99f344a…`. Round 4,
-[a](2026-11-28-role-library-design-review-r4-a.md) and
-[b](2026-11-28-role-library-design-review-r4-b.md), both `findings`, on
+[a](../archive/plans/2026-11-28-role-library-design-review-r4-a.md) and
+[b](../archive/plans/2026-11-28-role-library-design-review-r4-b.md), both `findings`, on
 `78321b81…ba80`. After round 4 the user chose: contract changes approved only
 by a person (a terminal or the window), the guard-process bound for owner
 death, the `apply` signature fix, and then approval without a fifth round.
 Every "Carried to Plan" item becomes a Plan task. Approved at `98d703e6…`.
 
-After Build, the [code review](2026-11-28-role-library-code-review.md)
+After Build, the [code review](../archive/plans/2026-11-28-role-library-code-review.md)
 found the finish line reaching the prompt uncleaned, the guard's sweep
 missing from the ISA, and drift between this text and what was built. This
 revision records what was built: §1 caps for `output` and `scope`, §3 empty
@@ -30,7 +30,14 @@ signatures, §7 the guard as the window's child, and the `RENDER(finish_line)`
 and `TOOL_CALL(guard_sweep)` rows. Drift reviews:
 [r5-a](2026-11-28-role-library-design-review-r5-a.md) and
 [r5-b](2026-11-28-role-library-design-review-r5-b.md), both `findings` on
-`bcd69825…`, answered here.
+`bcd69825…`, answered here. Approved at `f8975e01…`.
+
+Code reviews [2](../archive/plans/2026-11-28-role-library-code-review-2.md)
+and [3](2026-11-28-role-library-code-review-3.md) followed. Review 3's one
+`should` (the proposal prompt carried the entry's contract fields) was fixed
+in the code before merge, so the `TOOL_CALL(claude.propose)` row holds as
+written. After merge, §8 gained the row for an agents.json key `Role` does not
+know. Earlier rounds are archived in `docs/archive/plans/`.
 
 ## Decision
 
@@ -520,6 +527,7 @@ with failures as `unreachable`):
 | Case | Behaviour |
 |---|---|
 | agents.json does not parse | No write. The message names the file and the parse error |
+| agents.json carries a key `Role` does not know | `load` falls back to the template roles with a note naming the key; a write refuses as for a file that does not parse |
 | Lock held | No write. The message names the lock path, its pid and whether that pid runs |
 | Digest mismatch | No write: reload prompt |
 | Refuse problems | No write. Problems are returned per field |
