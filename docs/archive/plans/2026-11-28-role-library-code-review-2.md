@@ -6,7 +6,7 @@ verdict: findings
 
 PR: decebal/chief-of-staff-v2 #63, OPEN, draft (`isDraft: true`), head `24bb91a`.
 Design: `docs/plans/2026-11-28-role-library-design.md`. Plan: `docs/plans/2026-11-28-role-library-plan.md`.
-Earlier review: `docs/plans/2026-11-28-role-library-code-review.md` (range to `ea028b9`).
+Earlier review: `docs/archive/plans/2026-11-28-role-library-code-review.md` (range to `ea028b9`).
 
 ## Earlier review
 
