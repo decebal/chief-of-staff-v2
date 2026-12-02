@@ -172,6 +172,22 @@ pub const LIBRARY_FILES: &[(&str, &str)] = &[
         "debugger.json",
         include_str!("../../templates/roles/debugger.json"),
     ),
+    (
+        "pareto-analyst.json",
+        include_str!("../../templates/roles/pareto-analyst.json"),
+    ),
+    (
+        "constraint-finder.json",
+        include_str!("../../templates/roles/constraint-finder.json"),
+    ),
+    (
+        "growth-decomposer.json",
+        include_str!("../../templates/roles/growth-decomposer.json"),
+    ),
+    (
+        "capital-allocator.json",
+        include_str!("../../templates/roles/capital-allocator.json"),
+    ),
 ];
 
 /// The library, parsed once. An entry that does not parse is left out here

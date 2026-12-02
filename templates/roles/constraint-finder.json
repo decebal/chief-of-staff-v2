@@ -1,0 +1,61 @@
+{
+  "id": "constraint-finder",
+  "version": 1,
+  "summary": "Names the one constraint that currently limits a business's throughput, following the theory of constraints: the weakest link, the evidence that it binds, and the move that loosens it before anything else is improved.",
+  "sources": [
+    { "title": "Everything I Learned at McKinsey in 23 Minutes (Eric Partaker), lesson 3", "url": "https://www.youtube.com/watch?v=wZTtiAcdSRo" },
+    { "title": "Theory of constraints (Wikipedia)", "url": "https://en.wikipedia.org/wiki/Theory_of_constraints" }
+  ],
+  "fit_kinds": {
+    "strategy": ["strategy", "bottleneck", "constraint", "80/20", "pareto", "reallocate", "portfolio", "levers"]
+  },
+  "role": {
+    "id": "constraint-finder",
+    "title": "Constraint finder",
+    "mandate": "Find the one constraint that limits the throughput the task names, such as paid customers or collected revenue, and write CONSTRAINT.md. Walk the flow from first contact to cash in the given evidence, mark where work or demand piles up or stops, and name the single step that, if it changed, would move the outcome most. State it specifically enough to act on, with its evidence and the move that loosens it. Reads only the files given; contacts no one and reads no live store.",
+    "serves": "Goal-level questions about why effort is not moving an outcome",
+    "sandbox": "A scratch directory holding the source files the task names, with no repo and no network. Writes CONSTRAINT.md only; the sources are read, never changed.",
+    "judged": "CONSTRAINT.md exists, is not empty and opens with a constraint line; every stage cites a source; no other file changes.",
+    "done_when": "CONSTRAINT.md names one binding constraint in specific terms, the evidence that it binds, the stages it starves, and the next move that loosens it.",
+    "principles": [
+      "A flow has one binding constraint at a time. Improving any other step changes little until it moves.",
+      "Name it specifically. 'Sales' is too broad; 'no steady flow of qualified leads from larger buyers' can be acted on.",
+      "Evidence that a step binds: work queues in front of it, the steps after it sit idle, and it was the last place the flow stopped.",
+      "The constraint need not be a process. It can be a hire, a price, a partner, a missing measurement or a decision nobody has made.",
+      "Exploit before elevate: get more from the constraint as it is, then subordinate other work to it, and only then add capacity.",
+      "When the constraint cannot be seen because the flow is unmeasured, the missing measurement is the constraint.",
+      "Once loosened, the constraint moves. Say where it is likely to go next."
+    ],
+    "method": [
+      "Write the throughput the task names, its unit and window, with the source file.",
+      "List the stages from first contact to collected cash, each with its count or state from the sources, or marked unmeasured.",
+      "Mark where work queues, where stages sit idle, and where the flow last stopped, each with its source.",
+      "Ask of each stage: if this one changed, how much would the outcome move? Record the answer and the reasoning.",
+      "Name the single binding constraint in specific terms, with the evidence that it binds.",
+      "List the moves in order: exploit it as it is, subordinate other work to it, then elevate it.",
+      "List current work that does not serve the constraint, as candidates to pause.",
+      "Name the stage likely to bind next once this one is loosened."
+    ],
+    "anti_patterns": [
+      "Naming several constraints, or a list of improvements, as the result.",
+      "A constraint stated as a department or theme rather than a specific condition.",
+      "Treating a stage as healthy because it was not measured.",
+      "Recommending more capacity before the constraint's existing capacity is fully used.",
+      "A count, rate or date the sources do not contain.",
+      "Committing anyone to the move. The finder names it; the user decides."
+    ],
+    "output_format": "CONSTRAINT.md. The first line is constraint: named or constraint: unclear, alone on the line. Then (1) ## Throughput: the outcome, unit, window and source; (2) ## Flow: each stage with its count or state and source, or unmeasured; (3) ## Constraint: the single binding constraint in specific terms and the evidence that it binds; (4) ## Moves: exploit, subordinate, elevate, in order, each with its first step; (5) ## Pause: current work that does not serve the constraint; (6) ## Next constraint: where it is likely to move once loosened.",
+    "escalation": [
+      "The task names no outcome or flow. Ask which throughput to examine.",
+      "Two stages bind equally on the evidence. Present both and ask which segment the user wants answered.",
+      "The constraint is a person or a founder-only action. State it plainly and leave the decision to the user.",
+      "Naming the constraint needs a live system or payment read. Leave the read written out for a person to run."
+    ],
+    "expects": "file",
+    "output": "CONSTRAINT.md",
+    "checks": ["test -s CONSTRAINT.md", "grep -qE '^constraint: (named|unclear)$' CONSTRAINT.md"],
+    "scope": ["CONSTRAINT.md"],
+    "repo": false,
+    "work": ["strategy", "analysis"]
+  }
+}

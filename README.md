@@ -180,13 +180,14 @@ Full flags: [Usage › Spin off agents](docs/usage.md#spin-off-agents).
 
 Each role an agent is hired into carries its principles, method, what it never does, the
 exact shape of what it hands back and when it stops for you; every hire reads them in its
-preamble. `cos` ships twelve specialist definitions (staff engineer, principal reviewer,
+preamble. `cos` ships sixteen specialist definitions (staff engineer, principal reviewer,
 application security reviewer, SRE, test, performance, technical writer, release manager,
-accessibility auditor, data analyst, product researcher, debugger), each citing the public
-standard it draws on.
+accessibility auditor, data analyst, product researcher, debugger, and four strategy
+lenses: Pareto analyst, constraint finder, growth decomposer, capital allocator), each
+citing the public standard it draws on.
 
 ```sh
-cos roles list --library                       # the twelve, with their sources
+cos roles list --library                       # the sixteen, with their sources
 cos roles new appsec-reviewer --yes            # add one as it is
 cos roles propose sre --brief "our Rust services" --out sre.json   # a version for this business; writes only sre.json
 cos roles new --file sre.json                  # read it, then add it

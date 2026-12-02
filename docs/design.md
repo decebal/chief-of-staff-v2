@@ -307,7 +307,7 @@ output, harness) and, optionally, how it works: principles, method,
 anti-patterns, output format and escalation rules. `policy::preamble` renders
 them into every hire's prompt through `roles::clean` and one caps table, so a
 hand-edited role cannot open a section of its own or outgrow about 2,400
-tokens. `templates/roles/` ships twelve specialist entries, compiled in, each
+tokens. `templates/roles/` ships sixteen specialist entries, compiled in, each
 citing its public source.
 
 `roles::apply` is the only writer of agents.json after first setup: a lock naming its pid, the

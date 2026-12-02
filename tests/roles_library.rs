@@ -37,7 +37,7 @@ fn every_entry_parses_and_none_is_dropped() {
         assert!(e.is_ok(), "{name}: {:?}", e.err());
     }
     assert_eq!(roles::library().len(), roles::LIBRARY_FILES.len());
-    assert_eq!(roles::library().len(), 12);
+    assert_eq!(roles::library().len(), 16);
 }
 
 #[test]
@@ -87,6 +87,7 @@ fn the_new_kinds_are_in_the_template_and_match_each_entrys_declaration() {
         "accessibility",
         "analysis",
         "reliability",
+        "strategy",
     ] {
         assert!(kinds.contains_key(k), "template lacks {k}");
     }

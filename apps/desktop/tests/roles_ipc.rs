@@ -112,7 +112,7 @@ fn the_staff_carries_its_digest_problems_and_the_library() {
     let (_app, w, b) = open(&root);
     let staff = call(&w, "agents_roles", json!({})).unwrap();
     assert_eq!(staff["digest"], "absent");
-    assert_eq!(staff["library"].as_array().unwrap().len(), 12, "{staff}");
+    assert_eq!(staff["library"].as_array().unwrap().len(), 16, "{staff}");
     assert!(staff["roles"][1]["problems"].is_array());
 
     let mut p = cos::agents::policy::seed();
