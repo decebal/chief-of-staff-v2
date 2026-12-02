@@ -69,13 +69,13 @@ fn agents_json(home: &Path) -> Option<Vec<u8>> {
 }
 
 #[test]
-fn the_library_lists_twelve_entries_each_with_a_source() {
+fn the_library_lists_sixteen_entries_each_with_a_source() {
     let h = home("library");
     let out = ok(&h, &["roles", "list", "--library"]);
     for e in roles::library() {
         assert!(out.contains(&e.id), "{} missing", e.id);
     }
-    assert_eq!(out.matches("sources: ").count(), 12, "{out}");
+    assert_eq!(out.matches("sources: ").count(), 16, "{out}");
     let shown = ok(&h, &["roles", "show", "--library", "sre"]);
     assert!(shown.contains("\"principles\""), "{shown}");
 }

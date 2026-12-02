@@ -161,7 +161,8 @@
       "performance": ["performance", "latency", "throughput", "benchmark", "slow"],
       "accessibility": ["accessibility", "a11y", "wcag", "screen reader", "contrast"],
       "analysis": ["analysis", "analyse", "analyze", "experiment", "a/b test", "metric"],
-      "reliability": ["reliability", "slo", "incident", "outage", "error budget"]
+      "reliability": ["reliability", "slo", "incident", "outage", "error budget"],
+      "strategy": ["strategy", "bottleneck", "constraint", "80/20", "pareto", "reallocate", "portfolio", "levers"]
     },
     "needs": {
       "network": {

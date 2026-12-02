@@ -590,6 +590,10 @@ const ROLE_ICON = {
   "data-analyst": "chart-column",
   "product-researcher": "users",
   debugger: "bug",
+  "pareto-analyst": "layers",
+  "constraint-finder": "hourglass",
+  "growth-decomposer": "git-branch",
+  "capital-allocator": "coins",
 };
 const roleIcon = (id) => (id == null ? "inbox" : (ROLE_ICON[id] ?? "bot"));
 function roleGlyph(id) {

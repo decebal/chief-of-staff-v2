@@ -35,7 +35,7 @@ tasks:
       - timeout 300 cargo test --workspace --features cos/stand-in
 
   test-e2e:
-    desc: The Flows page, the kit and the MCP App view in headless Chrome (tests/flows_page.rs, kit_page.rs, mcp_view.rs); COS_E2E_CHROME defaults to Google Chrome
+    desc: The Flows page, the kit and the MCP App view in headless Chrome (tests/flows_page.rs, kit_page.rs, mcp_view.rs); COS_E2E_CHROME defaults to Google Chrome. Hires against the real allsource-skills on PATH (tests/hire_repo_skills.rs)
     env:
       COS_E2E_CHROME: '{{.COS_E2E_CHROME | default "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}}'
     cmds:
@@ -46,6 +46,8 @@ tasks:
       - timeout 300 cargo test --features stand-in --test kit_page -- --include-ignored --test-threads=1
       - timeout 300 cargo test --features stand-in --test mcp_view --no-run
       - timeout 300 cargo test --features stand-in --test mcp_view -- --include-ignored --test-threads=1
+      - timeout 300 cargo test --features stand-in --test hire_repo_skills --no-run
+      - timeout 300 cargo test --features stand-in --test hire_repo_skills -- --include-ignored
       # The role dialog drives the preview server, which drives the cos binary.
       - timeout 300 cargo build --bin cos
       - timeout 300 cargo build -p cos-desktop --example preview

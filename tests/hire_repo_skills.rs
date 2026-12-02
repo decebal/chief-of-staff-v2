@@ -51,7 +51,8 @@ fn fixture(name: &str) -> PathBuf {
 
 /// The real `allsource-skills`, looked up on `PATH` alone: `BIN_ENV` is
 /// set by the stand-in tests in this process, so it cannot name the real one.
-/// Missing on `PATH` fails the test; it is never skipped.
+/// The tests that call it are ignored by `cargo test` and run by
+/// `task test-e2e`, where a missing tool fails them.
 fn real_tool() -> PathBuf {
     repo_skills::locate(None, std::env::var_os("PATH").as_deref())
         .expect("allsource-skills not on PATH: install it, the end-to-end hire tests drive it")
@@ -195,6 +196,7 @@ fn picked<'a>(spec: &'a Spec, name: &str) -> Option<&'a skills::Picked> {
 }
 
 #[test]
+#[ignore = "needs allsource-skills on PATH"]
 fn a_fresh_repo_plans_its_role_skill_as_a_repo_pick_ahead_of_the_users_copy() {
     let root = scratch("plan-fresh");
     let f = fake(&root);
@@ -233,6 +235,7 @@ fn a_fresh_repo_plans_its_role_skill_as_a_repo_pick_ahead_of_the_users_copy() {
 }
 
 #[test]
+#[ignore = "needs allsource-skills on PATH"]
 fn a_stale_repo_plans_built_at_launch_and_picks_nothing_from_the_repo_yet() {
     let root = scratch("plan-stale");
     let f = fake(&root);
@@ -275,6 +278,7 @@ fn a_role_less_hire_never_asks_the_tool_and_says_nothing_about_repo_skills() {
 }
 
 #[test]
+#[ignore = "needs allsource-skills on PATH"]
 fn a_stale_repo_is_built_at_launch_and_its_role_skill_is_bundled() {
     let root = scratch("launch-stale");
     let f = fake(&root);
@@ -311,6 +315,7 @@ fn a_stale_repo_is_built_at_launch_and_its_role_skill_is_bundled() {
 }
 
 #[test]
+#[ignore = "needs allsource-skills on PATH"]
 fn a_store_removed_after_planning_is_built_again_and_the_hire_still_starts() {
     let root = scratch("store-gone");
     let f = fake(&root);
@@ -369,6 +374,7 @@ fn a_failed_install_at_launch_starts_the_hire_with_no_repo_picks_and_says_why() 
 }
 
 #[test]
+#[ignore = "needs allsource-skills on PATH"]
 fn a_zero_budget_leaves_no_repo_picks_with_a_spec_warning_and_the_hire_starts() {
     let root = scratch("zero-budget");
     let f = fake(&root);
@@ -395,6 +401,7 @@ fn a_zero_budget_leaves_no_repo_picks_with_a_spec_warning_and_the_hire_starts() 
 }
 
 #[test]
+#[ignore = "needs allsource-skills on PATH"]
 fn a_worktree_without_the_graph_says_so_at_launch() {
     let root = scratch("no-graph-in-tree");
     let f = fake(&root);
@@ -424,6 +431,7 @@ fn a_worktree_without_the_graph_says_so_at_launch() {
 }
 
 #[test]
+#[ignore = "needs allsource-skills on PATH"]
 fn a_hire_into_a_repo_with_a_graph_carries_the_repo_skill_and_leaves_the_worktree_clean() {
     let root = scratch("e2e");
     let f = fake(&root);
@@ -463,6 +471,7 @@ fn a_hire_into_a_repo_with_a_graph_carries_the_repo_skill_and_leaves_the_worktre
 }
 
 #[test]
+#[ignore = "needs allsource-skills on PATH"]
 fn a_codex_hire_planned_fresh_lists_its_repo_skills_in_the_prompt() {
     let root = scratch("codex-fresh");
     let f = fake(&root);
@@ -485,6 +494,7 @@ fn a_codex_hire_planned_fresh_lists_its_repo_skills_in_the_prompt() {
 }
 
 #[test]
+#[ignore = "needs allsource-skills on PATH"]
 fn a_codex_hire_planned_stale_lists_its_repo_skills_once_built_at_launch() {
     let root = scratch("codex-stale");
     let f = fake(&root);
