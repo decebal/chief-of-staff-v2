@@ -2,5 +2,5 @@
 # floating `stable` turns new lints into red checks on unrelated PRs. CI and
 # laptops both use this file; bump it deliberately and fix what it flags.
 [toolchain]
-channel = "1.99.1"
+channel = "1.100.1"
 components = ["rustfmt", "clippy"]
