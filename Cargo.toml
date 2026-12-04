@@ -8,7 +8,7 @@ repository = "https://github.com/decebal/chief-of-staff-v2"
 publish = false
 
 [workspace]
-members = [".", "apps/desktop"]
+members = [".", "apps/desktop", "tooling/gates"]
 
 [lib]
 path = "src/lib.rs"

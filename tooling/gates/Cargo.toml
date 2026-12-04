@@ -1,0 +1,12 @@
+[package]
+name = "cos-gates"
+version = "0.1.0"
+edition = "2024"
+description = "Runs this repo's gates locally and publishes the verdict as a git note on the gated tree"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+jiff = "1.0"
+libc = "0.2"
+serde_json = "1"

@@ -25,8 +25,8 @@ fn python() -> bool {
         .is_ok_and(|s| s.success());
     if !ok {
         assert!(
-            std::env::var_os("CI").is_none(),
-            "CI must have Python 3.10+"
+            std::env::var_os("COS_GATES").is_none(),
+            "the gates need Python 3.10+"
         );
         eprintln!("SKIPPED: no Python 3.10+");
     }

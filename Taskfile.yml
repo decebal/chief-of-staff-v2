@@ -30,29 +30,63 @@ tasks:
   test:
     desc: fmt, clippy, tests
     cmds:
-      - timeout 300 cargo fmt --check
-      - timeout 300 cargo clippy --workspace --all-targets --features cos/stand-in -- -D warnings
-      - timeout 300 cargo test --workspace --features cos/stand-in
+      - task: gate-lint
+      - task: gate-suite
 
   test-e2e:
-    desc: The Flows page, the kit and the MCP App view in headless Chrome (tests/flows_page.rs, kit_page.rs, mcp_view.rs); COS_E2E_CHROME defaults to Google Chrome. Hires against the real allsource-skills on PATH (tests/hire_repo_skills.rs)
+    desc: The Flows page, the kit, the MCP App view and the role dialog in headless Chrome; hires against the real allsource-skills on PATH
+    cmds:
+      - task: gate-pages
+      - task: gate-roles
+      - task: gate-skills
+
+  gates:
+    desc: Every gate step on this machine, each capped at 300s; publishes the verdict as a git note on HEAD's tree (docs/gates.md). `-- next` runs one step, `-- verdict` reads the note
+    cmds:
+      - timeout 300 cargo build --quiet -p cos-gates
+      - ./target/debug/cos-gates {{.CLI_ARGS | default "run"}}
+
+  # The gate steps. cos-gates runs each under one 300s deadline; their order is
+  # STEPS in tooling/gates/src/main.rs.
+  gate-lint:
+    cmds:
+      - timeout 300 cargo fmt --check
+      - timeout 300 cargo clippy --workspace --all-targets --features cos/stand-in -- -D warnings
+
+  gate-suite:
+    cmds:
+      # Compile outside the run, so a cold build cannot eat the tests' time.
+      - timeout 300 cargo nextest run --workspace --features cos/stand-in --no-run
+      - timeout 300 cargo nextest run --workspace --features cos/stand-in
+      - timeout 300 cargo test -p cos-desktop --test servers
+
+  gate-pages:
     env:
       COS_E2E_CHROME: '{{.COS_E2E_CHROME | default "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}}'
     cmds:
-      # Compile outside the run, so a cold build cannot eat the tests' time.
-      - timeout 300 cargo test --features stand-in --test flows_page --no-run
+      - timeout 300 cargo test --features stand-in --test flows_page --test kit_page --test mcp_view --no-run
       - timeout 300 cargo test --features stand-in --test flows_page -- --include-ignored --test-threads=1
-      - timeout 300 cargo test --features stand-in --test kit_page --no-run
       - timeout 300 cargo test --features stand-in --test kit_page -- --include-ignored --test-threads=1
-      - timeout 300 cargo test --features stand-in --test mcp_view --no-run
       - timeout 300 cargo test --features stand-in --test mcp_view -- --include-ignored --test-threads=1
-      - timeout 300 cargo test --features stand-in --test hire_repo_skills --no-run
-      - timeout 300 cargo test --features stand-in --test hire_repo_skills -- --include-ignored
+
+  gate-roles:
+    env:
+      COS_E2E_CHROME: '{{.COS_E2E_CHROME | default "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"}}'
+    cmds:
       # The role dialog drives the preview server, which drives the cos binary.
       - timeout 300 cargo build --bin cos
       - timeout 300 cargo build -p cos-desktop --example preview
-      - timeout 300 cargo test -p cos-desktop --test roles_page --no-run
       - timeout 300 cargo test -p cos-desktop --test roles_page -- --include-ignored --test-threads=1
+
+  gate-skills:
+    cmds:
+      - timeout 300 cargo test --features stand-in --test hire_repo_skills -- --include-ignored
+
+  demo-check:
+    desc: The demo home builds and renders, in a scratch directory
+    cmds:
+      - rm -rf "${TMPDIR:-/tmp}/cos-gates-demo"
+      - timeout 300 cargo run --quiet --example demo -- "${TMPDIR:-/tmp}/cos-gates-demo"
 
   install:
     desc: cos → ~/.cargo/bin; agents → ~/.claude/agents (for interactive Claude Code)

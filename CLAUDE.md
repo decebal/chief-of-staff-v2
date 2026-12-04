@@ -81,6 +81,7 @@ anything from `.chief-of-staff/`, `context/` or `out/`.
 | `src/ritual.rs` | `cos ritual approve` / `check`: the design's sha256 on the epic plus `cn approve`, the one place `cos` writes a task store (`docs/ritual.md`); one `approve` behind both the CLI (prompts on a terminal; `--yes` for an agent the user told to approve) and the desktop Flows tab's Approve button (`ritual_approve`, reachable only from the app's window and naming its business); `gates`, the flows waiting at the gate with their design digest and reviews, which the Flows tab draws as cards (`tests/ritual.rs`) |
 | `.claude/skills/ritual/` | the ritual skill: Think, Spec, Plan, Build, Review, Ship, Reflect, and the `ritual-*` markers `cos flows` reads |
 | `.claude/skills/ritual-full/`, `.claude/skills/semantic-isa/` | ritual with every tool on (EGM, a Semantic ISA section per design, two reviewers, `cos` hires); planned work in this repo runs as a `ritual-full` flow. All three skills are vendored byte-for-byte from decebal-claude-skills |
+| `tooling/gates/` | `cos-gates`, behind `task gates`: runs the `gate-*` and `demo-check` Task targets (their order is `STEPS`), each in its own process group under one 300 s deadline (`next` runs one per call); a receipt per step under the git dir keyed by tree and tool versions; refuses a dirty tree; publishes one JSON line to `refs/notes/cos-gates` on the tree and pushes it; `verdict` passes only when every host's latest line passes and fails when origin is unreadable (`docs/gates.md`). Steps run with `COS_GATES=1`. No workflow runs on GitHub. Tests: `tooling/gates/tests/gates.rs` with a bare remote and `fixtures/fake-task.sh` (`COS_GATES_TASK`, `COS_GATES_STEP_SECS`) |
 | `examples/demo.rs` | the synthetic home behind every screenshot (`task demo`), with fictional Chronis stores and a stand-in `cn` for `/flows` |
 | `examples/wcag.rs` | the WCAG measurement as an autoresearch JSONL evaluator: axe-core over every view, dialog and dashboard of the window and its pages, light and dark, each theme on a fresh page, Chrome on a mock keychain (`docs/wcag.md`) |
 
@@ -90,7 +91,8 @@ home. Never capture a real `COS_HOME`: briefs quote mail, calendar and tickets.
 ## Commands
 
 ```bash
-task test               # fmt, clippy -D warnings, tests (the kit's Python tests run inside)
+task test               # fmt, clippy -D warnings, tests under nextest (the kit's Python tests run inside)
+task gates              # every check locally; publishes the verdict as a git note on HEAD's tree (docs/gates.md). No CI
 task desktop            # build cos, run the desktop app; `task desktop-check` lints it
 task kit OUT=/abs.zip   # package the starter kit from release-files.json
 task setup              # first run: seed context/, build, install

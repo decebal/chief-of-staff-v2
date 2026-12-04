@@ -11,8 +11,8 @@ for every pull request in this repository.
 - Review each claim in the pull request description against the invariants
   in that skill. Report a problem with the file, the line and the input on
   which it fails.
-- Skip formatting, naming and lint findings. CI runs `cargo fmt --check` and
-  `cargo clippy --all-targets -- -D warnings`.
+- Skip formatting, naming and lint findings. `task gates` runs `cargo fmt --check`
+  and workspace clippy with `-D warnings` locally (`docs/gates.md`).
 - `.claude/skills/prove-it/SKILL.md` is the Claude Code version of the same
   review. It runs commands and posts its own review. Do not follow its run or
   post steps; its invariant table matches the skill above.

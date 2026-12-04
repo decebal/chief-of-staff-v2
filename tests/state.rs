@@ -344,8 +344,8 @@ fn python() -> Option<PathBuf> {
 fn python_helper_and_rust_port_agree() {
     let Some(py) = python() else {
         assert!(
-            std::env::var_os("CI").is_none(),
-            "CI must have Python 3.10+ to check parity with the kit's helper"
+            std::env::var_os("COS_GATES").is_none(),
+            "the gates need Python 3.10+ to check parity with the kit's helper"
         );
         eprintln!("SKIPPED: no Python 3.10+; parity with state.py not checked");
         return;
@@ -373,8 +373,8 @@ fn python_helper_and_rust_port_agree() {
 fn python_reads_what_rust_commits() {
     let Some(py) = python() else {
         assert!(
-            std::env::var_os("CI").is_none(),
-            "CI must have Python 3.10+"
+            std::env::var_os("COS_GATES").is_none(),
+            "the gates need Python 3.10+"
         );
         eprintln!("SKIPPED: no Python 3.10+");
         return;
