@@ -8,7 +8,6 @@ waiting on you, and hands you a ready-to-paste agent prompt for each thing to do
 Hand one to an agent and `cos` judges the result on its diff and its checks,
 never on what the agent says it did.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/decebal/chief-of-staff-v2/ci.yml?branch=main&logo=githubactions&logoColor=white&label=CI)](.github/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT_OR_Apache--2.0-blue)](#license)
 [![Rust](https://img.shields.io/badge/Rust-2024-dea584?logo=rust&logoColor=white)](Cargo.toml)
 
@@ -79,8 +78,9 @@ outside the room open on GitHub.
 ## Install
 
 Needs Claude Code logged in (`claude`), `gh`, Rust and [Task](https://taskfile.dev).
-`rust-toolchain.toml` pins Rust 1.99.1, the version CI runs; `rustup toolchain install`
-in the repo fetches it. Connect Calendar, Gmail, Atlassian or Notion in claude.ai (`/mcp`).
+`rust-toolchain.toml` pins Rust 1.99.1; `rustup toolchain install` in the repo fetches it.
+Connect Calendar, Gmail, Atlassian or Notion in claude.ai (`/mcp`). Working on cos itself:
+checks run on your machine, not in CI ([Gates](docs/gates.md)).
 
 ```sh
 git clone https://github.com/decebal/chief-of-staff-v2 && cd chief-of-staff-v2
@@ -289,6 +289,7 @@ cos --home /tmp/cos-demo dash
 | | |
 |---|---|
 | [Usage](docs/usage.md) | customising, agents and the hiring policy, Codex timeouts, the remote connector |
+| [Gates](docs/gates.md) | every check runs locally with `task gates`; the verdict is a git note on the gated tree, pushed to origin; why there is no CI |
 | [Ritual flows](docs/ritual.md) | the seven steps, the `ritual-*` markers, approval and what it does not stop, how `cos flows` infers a step |
 | [WCAG measurement](docs/wcag.md) | axe-core over every view and page, light and dark: the evaluator in `examples/wcag.rs`, the 2026-11-17 result (42 violation nodes to 0), what axe cannot decide |
 | [Managed staff](docs/managed-staff.md) | configured mandates, AllStack evidence refresh, handoffs and parking |

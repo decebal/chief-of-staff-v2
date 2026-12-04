@@ -1,0 +1,7 @@
+[profile.default]
+# `servers` has `harness = false`, which nextest cannot list; CI runs it with `cargo test`.
+default-filter = "not binary_id(cos-desktop::servers)"
+slow-timeout = { period = "60s", terminate-after = 2 }
+
+[profile.ci]
+fail-fast = false

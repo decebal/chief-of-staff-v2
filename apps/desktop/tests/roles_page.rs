@@ -117,7 +117,7 @@ fn a_library_role_is_added_shown_and_retired_through_the_dialog() {
     c.wait_for("document.querySelectorAll('#roles .card.role').length > 0");
 
     click(&mut c, "document.getElementById('role-new')");
-    c.wait_for("document.getElementById('role-dialog').open && document.querySelectorAll('#rd-library .rd-entry').length === 12");
+    c.wait_for("document.getElementById('role-dialog').open && document.querySelectorAll('#rd-library .rd-entry').length === 16");
     shots(&mut c, "role-dialog-library");
     click(
         &mut c,
